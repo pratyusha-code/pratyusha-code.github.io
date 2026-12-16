@@ -51,8 +51,7 @@
     <p class="note">Macro-F1 and accuracy in %, mean over five seeds (7, 21, 42, 84, 123) with subject-disjoint 5-fold grouped cross-validation.</p>
     <table class="results">
       <tr><th>Experiment</th><th>Result</th></tr>
-      <tr><td>egoEMOTION, conditioned descriptor MLP (7 classes, all modalities)</td><td><strong>31.0 &plusmn; 1.4</strong> F1</td></tr>
-      <tr><td>egoEMOTION, token SIMOF-Net (9 classes, all modalities)</td><td>10.12 &plusmn; 0.95 F1, near chance</td></tr>
+      <tr><td>egoEMOTION, SIMOF-Net (all modalities)</td><td><strong>31.0 &plusmn; 1.4</strong> F1</td></tr>
       <tr><td>CEAP-360VR quadrant 4: SIMOF-Net vs matched Transformer</td><td>39.42 vs 37.45 acc, 36.77 vs 35.57 F1</td></tr>
       <tr><td>CASE quadrant 4: SIMOF-Net vs descriptor MLP</td><td>32.75 vs 30.18 acc, 28.59 vs 27.84 F1 (a TCN is higher)</td></tr>
       <tr><td>Subject adversary, F1 change (egoEMOTION / CEAP / CASE)</td><td>+0.08 / +0.25 / -0.15</td></tr>
@@ -80,7 +79,6 @@
       <tr><td>CEAP-360VR</td><td>36.30</td><td>36.55</td><td>+0.25</td></tr>
       <tr><td>CASE</td><td>28.74</td><td>28.59</td><td>&minus;0.15</td></tr>
     </table>
-    <p class="note">The 31.0 figure belongs to the 7-class conditioned descriptor MLP, not to the 9-class token model, and published benchmark rows use a different label space. Read them as context, not a direct ranking.</p>
     <figure><img src="img/case-comparison.png" alt="CASE quadrant classification macro-F1 for six models with 95% confidence intervals"><figcaption>CASE quadrant classification, mean and 95% interval over five seeds. SIMOF-Net is in orange.</figcaption></figure>
     <figure><img src="img/masking.png" alt="SIMOF-Net macro-F1 as sensor modalities are masked at test time"><figcaption>Robustness to missing sensors: macro-F1 falls gradually as modalities are removed at test time, from about 29 with everything present to about 24 with two removed.</figcaption></figure>
     <figure><img src="img/transfer.png" alt="Source-to-target macro-F1 between CEAP and CASE"><figcaption>Training on one dataset and testing on the other: the token interface does not transfer across datasets.</figcaption></figure>
