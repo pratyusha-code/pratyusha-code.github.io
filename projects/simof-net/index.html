@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMOF-Net: The Person Behind the Signal | Pratyusha Mitra</title>
+  <meta name="description" content="SIMOF-Net: subject-conditioned multimodal emotion recognition from eye, gaze, pupil and physiological signals, evaluated with strict subject-disjoint protocols (ICVGIP 2026).">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<button class="dark-toggle" onclick="toggleDark()" aria-label="Toggle dark mode">&#127769;</button>
+<div class="container"><div class="layout">
+  <div class="left">
+    <img class="profile" src="../../img/pratyusha.jpg" alt="Pratyusha Mitra">
+    <h1 class="name">Pratyusha Mitra</h1>
+    <p class="subtitle">MS by Research &middot; <a href="https://www.iiit.ac.in/">IIIT Hyderabad</a></p>
+    <nav class="menu"><a href="../../index.html">&larr; Portfolio</a> <a href="#overview">Overview</a> <a href="#method">Method</a> <a href="#results">Results</a> <a href="#limits">Limitations</a> <a href="#resources">Resources</a></nav>
+  </div>
+  <div class="right project">
+    <h2>SIMOF-Net: The Person Behind the Signal</h2>
+    <div class="meta" style="margin:.5rem 0 0;font-size:14px;color:var(--muted)">Subject-conditioned multimodal emotion recognition &nbsp;&bull;&nbsp; <a href="https://icvgip.in/2026/">ICVGIP 2026</a></div>
+    <div class="meta" style="margin:.25rem 0 0;font-size:14px;color:var(--muted)">Pratyusha Mitra, Maitreya Maity, <a href="https://faculty.iiit.ac.in/~deva/">U Deva Priyakumar</a></div>
+    <hr>
+    <section id="overview">
+    <div class="main-text">
+      <p>Emotion recognition from sensors is easy to overrate. If the same people appear in training and testing, a model can lean on <em>who</em> someone is instead of <em>what they feel</em>. This project asks how much emotion signal is left when evaluation is strictly subject-disjoint, and whether giving the model a short, unlabelled recording of the person at rest helps.</p>
+      <p>It combines eye appearance, gaze, pupil and intensity dynamics, texture and physiological signals in a small Transformer (SIMOF-Net), and separately tests a descriptor-level model that conditions on a personal reference session. Everything is evaluated with grouped cross-validation over five seeds on three datasets: egoEMOTION, CEAP-360VR and CASE.</p>
+    </div>
+    <figure><img src="img/teaser.png" alt="Overview: multimodal signals, subject-invariant fusion with a personal reference, and nine-class emotion prediction"><figcaption>Overview: multimodal signals are fused into a subject-invariant representation, with a personal reference session used for conditioning.</figcaption></figure>
+    </section>
+    <hr>
+    <section id="method">
+    <h3>Method</h3>
+    <div class="main-text">
+      <p>Each sensor family (eye appearance, gaze, pupil and intensity, LBP-TOP texture, physiology, head motion) is encoded into a single 64-dimensional token. A compact cross-modal Transformer with 2 layers and 4 heads fuses the tokens. Three auxiliary objectives are used only during training and discarded at inference.</p>
+    </div>
+    <table class="results">
+      <tr><th>Objective</th><th>Weight</th><th>Purpose</th></tr>
+      <tr><td>Masked-token reconstruction</td><td>0.2</td><td>Robustness to missing sensors</td></tr>
+      <tr><td>Supervised contrastive</td><td>0.1</td><td>Emotion-organised representation</td></tr>
+      <tr><td>Gradient-reversal subject adversary</td><td>0.1</td><td>Discourage identity shortcuts</td></tr>
+    </table>
+    <figure><img src="img/method.png" alt="SIMOF-Net architecture: per-modality encoders, cross-modal token transformer and training objectives"><figcaption>SIMOF-Net: modality encoders, masked-modality pretraining, the cross-modal token Transformer and the training-only objectives.</figcaption></figure>
+    <div class="main-text">
+      <p>A <strong>separate</strong> descriptor-level MLP conditions on an unlabelled personal-reference session, using the target descriptor, a reference prototype and their difference. It shares no weights with the token Transformer, so the two ideas can be judged independently.</p>
+    </div>
+    </section>
+    <hr>
+    <section id="results">
+    <h3>Results</h3>
+    <p class="note">Macro-F1 and accuracy in %, mean over five seeds (7, 21, 42, 84, 123) with subject-disjoint 5-fold grouped cross-validation.</p>
+    <table class="results">
+      <tr><th>Experiment</th><th>Result</th></tr>
+      <tr><td>egoEMOTION, conditioned descriptor MLP (7 classes, all modalities)</td><td><strong>31.0 &plusmn; 1.4</strong> F1</td></tr>
+      <tr><td>egoEMOTION, token SIMOF-Net (9 classes, all modalities)</td><td>10.12 &plusmn; 0.95 F1, near chance</td></tr>
+      <tr><td>CEAP-360VR quadrant 4: SIMOF-Net vs matched Transformer</td><td>39.42 vs 37.45 acc, 36.77 vs 35.57 F1</td></tr>
+      <tr><td>CASE quadrant 4: SIMOF-Net vs descriptor MLP</td><td>32.75 vs 30.18 acc, 28.59 vs 27.84 F1 (a TCN is higher)</td></tr>
+      <tr><td>Subject adversary, F1 change (egoEMOTION / CEAP / CASE)</td><td>+0.08 / +0.25 / -0.15</td></tr>
+      <tr><td>CEAP and CASE, strict transfer (F1)</td><td>22.2 &rarr; 10.0 and 23.8 &rarr; 8.6</td></tr>
+    </table>
+    <p class="note">The 31.0 figure belongs to the 7-class conditioned descriptor MLP, not to the 9-class token model, and published benchmark rows use a different label space. Read them as context, not a direct ranking.</p>
+    <figure><img src="img/case-comparison.png" alt="CASE quadrant classification macro-F1 for six models with 95% confidence intervals"><figcaption>CASE quadrant classification, mean and 95% interval over five seeds. SIMOF-Net is in orange.</figcaption></figure>
+    <figure><img src="img/masking.png" alt="SIMOF-Net macro-F1 as sensor modalities are masked at test time"><figcaption>Robustness to missing sensors: macro-F1 falls gradually as modalities are removed at test time, from about 29 with everything present to about 24 with two removed.</figcaption></figure>
+    <figure><img src="img/transfer.png" alt="Source-to-target macro-F1 between CEAP and CASE"><figcaption>Training on one dataset and testing on the other: the token interface does not transfer across datasets.</figcaption></figure>
+    <div class="main-text">
+      <p><strong>What it shows.</strong> With strict subject-disjoint evaluation the signal is modest. Conditioning on a personal reference helps the descriptor model, and the token model is competitive with its matched baselines on CEAP-360VR and CASE and degrades gracefully when sensors go missing. The subject adversary changes F1 by only a fraction of a point either way, and nothing transfers across datasets.</p>
+    </div>
+    </section>
+    <hr>
+    <section id="limits">
+    <h3>Limitations</h3>
+    <div class="main-text">
+      <p>The cohorts are small and the labels are derived from stimuli. The token interface does not transfer across datasets. Subject-adversarial training is <strong>not</strong> a privacy guarantee. The work is intended for research under strict subject-disjoint evaluation, not for covert or high-stakes use.</p>
+    </div>
+    </section>
+    <hr>
+    <section id="resources">
+    <h3>Resources</h3>
+    <div class="item"><div class="title">Paper and venue</div><div class="desc" style="margin-bottom:.5rem">The Person Behind the Signal: Subject-Conditioned Multimodal Emotion Recognition. Accepted as a poster at ICVGIP 2026, Kolkata, 21 to 24 December 2026.</div><div class="links"><a href="https://icvgip.in/2026/">ICVGIP 2026</a></div></div>
+    <div class="item"><div class="title">Datasets</div><div class="links"><a href="https://github.com/eth-siplab/egoEMOTION">egoEMOTION</a></div></div>
+    </section>
+    <div class="footer">&copy; 2026 Pratyusha Mitra</div>
+  </div>
+</div></div>
+<script>
+function toggleDark() { var d = document.body.classList.toggle('dark-mode'); try { localStorage.setItem('dark', d ? '1' : '0'); } catch (e) {} }
+try { if (localStorage.getItem('dark') === '1') document.body.classList.add('dark-mode'); } catch (e) {}
+</script>
+</body>
+</html>
